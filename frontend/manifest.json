@@ -1,0 +1,9 @@
+{
+  "name": "PATRIK AI Ultimate",
+  "short_name": "PATRIK AI",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#060b14",
+  "theme_color": "#0ea5e9",
+  "description": "Autonomous Personal AI, Windows Operator & System Doctor"
+}

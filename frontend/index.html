@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>PATRIK AI Ultimate — Command Center</title>
+<link href="/static/patrik-icon.svg" rel="icon" type="image/svg+xml"/>
+<link href="/manifest.json" rel="manifest"/>
+<link href="/static/styles.css?v=6.1-motion" rel="stylesheet"/>
+<link href="/static/studio.css?v=6.1" rel="stylesheet"/>
+<link href="/static/motion.css?v=6.1" rel="stylesheet"/>
+<link rel="stylesheet" href="/static/guardian.css?v=7">
+<link rel="stylesheet" href="/static/camera.css?v=7.1">
+<link rel="stylesheet" href="/static/control-room.css?v=8">
+<link rel="stylesheet" href="/static/loq.css?v=1"><link rel="stylesheet" href="/static/pulse.css?v=2"/></head>
+<body>
+<header class="topbar">
+<div class="row">
+<button aria-controls="sidebar" aria-expanded="false" aria-label="Toggle navigation" class="mobile-menu-btn" onclick="toggleSidebar()">☰</button>
+<div class="brand">
+<div class="brand-orb">P</div>
+<span>PATRIK AI ULTIMATE <small>v8 Control Room</small></span>
+</div>
+</div>
+<div class="top-pills">
+<button class="btn sm studio-search" onclick="openStudioSearch()" aria-label="Search pages">⌕ <span>Search</span> <kbd>Ctrl K</kbd></button>
+<button class="btn sm" onclick="cycleStudioTheme()" aria-label="Cycle color theme">Theme</button>
+<span class="pill ok hide-sm" id="pillAi"><span class="dot"></span>AI: Checking</span>
+<span class="pill hide-sm" id="pillRemote"><span class="dot"></span>Local Session</span>
+<button class="pill hide-sm" id="pillPending" onclick="nav('permissions')" style="cursor:pointer">Approvals: 0</button>
+<button class="btn-estop" id="btnEstop" onclick="toggleEmergencyStop()">EMERGENCY STOP</button>
+</div>
+</header>
+<div class="connection-line"><span id="connectionStatus" role="status">Connecting to PATRIK…</span><span>Local-only desktop agent</span></div>
+<div aria-live="polite" class="ui-notice" hidden="" id="uiNotice" role="status"></div>
+<div class="estop-banner" id="estopBanner">
+    EMERGENCY STOP ACTIVE — supported execution paths are paused. Do not use other controls until resumed.
+  </div>
+<div class="shell">
+<nav class="sidebar" id="sidebar">
+<div class="nav-group">Core Intelligence</div>
+<button aria-current="page" class="nav-item active" data-page="studio" onclick="nav('studio')">Mission Control</button>
+<button class="nav-item" data-page="command" onclick="nav('command')">AI Command Center</button>
+<button class="nav-item" data-page="voice" onclick="nav('voice')">Voice Assistant</button>
+<button class="nav-item" data-page="overview" onclick="nav('overview')">System Overview</button>
+<div class="nav-group">Diagnostics &amp; Net</div>
+<button class="nav-item" data-page="camera" onclick="nav('camera')">Camera Doctor</button>
+<button class="nav-item" data-page="doctor" onclick="nav('doctor')">System Doctor</button>
+<button class="nav-item" data-page="performance" onclick="nav('performance')">Performance Monitor</button>
+<button class="nav-item" data-page="wifi" onclick="nav('wifi')">Wi-Fi Sense</button>
+<div class="nav-group">Control &amp; Remote</div>
+<button class="nav-item" data-page="windows" onclick="nav('windows')">Windows Control</button>
+<button class="nav-item" data-page="remote" onclick="nav('remote')">Remote Control</button>
+<button class="nav-item" data-page="screen" onclick="nav('screen')">Live Screen</button>
+<div class="nav-group">Workspaces &amp; Web</div>
+<button class="nav-item" data-page="files" onclick="nav('files')">File Manager</button>
+<button class="nav-item" data-page="developer" onclick="nav('developer')">Developer Workspace</button>
+<button class="nav-item" data-page="browser" onclick="nav('browser')">Browser Automation</button>
+<div class="nav-group">Governance &amp; Ops</div>
+<button class="nav-item" data-page="security" onclick="nav('security')">Security Center</button>
+<button class="nav-item" data-page="automation" onclick="nav('automation')">Automation Center</button>
+<button class="nav-item" data-page="memory" onclick="nav('memory')">Memory Manager</button>
+<button class="nav-item" data-page="permissions" onclick="nav('permissions')">Administrator Permissions</button>
+<div class="nav-group">System</div>
+<button class="nav-item" data-page="notifications" onclick="nav('notifications')">Notifications</button>
+<button class="nav-item" data-page="logs" onclick="nav('logs')">Activity Logs</button>
+<button class="nav-item" data-page="settings" onclick="nav('settings')">Settings</button>
+<button class="nav-item" data-page="about" onclick="nav('about')">About &amp; System Info</button>
+<div style="padding:12px">
+<button class="btn danger" onclick="logout()" style="width:100%">Sign Out</button>
+</div>
+</nav>
+<main class="content">
+<section class="page active" id="page-studio">
+<section class="loq">
+<div class="loq-art" aria-hidden="true"></div>
+<div class="loq-body">
+<div class="loq-label">LOQ &nbsp; / &nbsp; PERSONAL ASSISTANT <time id="loqClock"></time></div>
+<h2 id="loqHello">Welcome back</h2>
+<form id="loqAsk"><input required maxlength="1600" aria-label="Ask Patrik" placeholder="Describe a problem or give me a command…" autocomplete="off"><button type="submit">Ask Patrik ↗</button></form>
+<div class="pulseMeters"><div id="liveCPU">CPU <span>Waiting</span></div><div id="liveRAM">RAM <span>Waiting</span></div></div><div class="loq-row"><button onclick="studioCommand('Brief me')">Brief me</button><button onclick="studioCommand('What is wrong with my laptop')">Check laptop</button><button onclick="nav('voice')">Voice assistant</button></div>
+</div>
+</section>
+<div class="loq-tools">
+<button onclick="loqRam(this)"><b>01</b><strong>What’s using RAM?</strong><small>Rank active apps</small></button>
+<button onclick="nav('camera')"><b>02</b><strong>Camera Doctor</strong><small>Test live video</small></button>
+<button onclick="studioCommand('Check my microphone')"><b>03</b><strong>Microphone</strong><small>Check audio devices</small></button>
+<button onclick="studioCommand('Diagnose my internet connection')"><b>04</b><strong>Connection</strong><small>Diagnose Wi-Fi</small></button>
+</div>
+<div class="card" id="loqResult" hidden aria-live="polite"></div>
+<div class="studio-section-title"><div><h3>Live system metrics</h3><p id="studioUpdated" role="status">Waiting for telemetry…</p></div><button class="btn sm" onclick="refreshTelemetry()">Refresh</button></div>
+<div class="studio-metrics" id="studioMetrics"><div class="card">Waiting for device information…</div></div>
+<div class="grid g2 studio-grid"><div class="card"><div class="studio-section-title"><div><h3>Performance trends</h3><p>CPU and RAM · recent live readings</p></div></div><canvas class="chart" id="studioChart" width="720" height="200" aria-label="CPU and RAM usage history" role="img"></canvas><div class="studio-legend"><span>● CPU</span><span>● RAM</span></div><p class="metric-sub" id="studioTrendText">No samples yet.</p></div>
+<div class="card"><h3>Maintenance insights</h3><p class="metric-sub">Observed health history, not a hardware-failure prediction.</p><div id="studioHealth" class="studio-health" aria-live="polite">Select refresh to inspect recent samples.</div><div class="row"><button class="btn sm" onclick="loadStudioHealth()">Refresh history</button><button class="btn sm" id="studioExport" disabled onclick="exportStudioReport()">Export report</button></div></div></div>
+<div class="studio-section-title"><div><h3>Quick investigations</h3><p>Run existing supported diagnostic workflows. Repairs remain subject to approval.</p></div></div>
+<div class="studio-actions"><button onclick="studioCommand('Check my microphone')"><span>MIC</span><strong>Microphone Doctor</strong><small>Input devices, permissions &amp; services</small></button><button onclick="studioCommand('Diagnose my internet connection')"><span>NET</span><strong>Network Doctor</strong><small>Connectivity and latency</small></button><button onclick="studioCommand('Find the exact Windows Update error codes')"><span>OS</span><strong>Update Doctor</strong><small>Windows event investigation</small></button><button onclick="studioCommand('Check SSD health')"><span>SSD</span><strong>Storage Health</strong><small>Physical drive status</small></button><button onclick="studioCommand('Check Windows drivers')"><span>DEV</span><strong>Driver Doctor</strong><small>Device problem codes</small></button><button onclick="studioCommand('Application crashes')"><span>LOG</span><strong>Crash Analyzer</strong><small>Recent application errors</small></button></div>
+<div class="grid g2 studio-grid"><div class="card"><div class="studio-section-title"><div><h3>Process explorer</h3><p>Read-only · top 30 processes by memory</p></div><button id="studioProcessRefresh" class="btn sm" onclick="loadStudioProcesses()">Refresh</button></div><div class="row"><input class="grow" id="studioProcessSearch" placeholder="Filter name or PID" aria-label="Filter processes" oninput="renderStudioProcesses()"/><select id="studioProcessSort" aria-label="Sort processes" onchange="renderStudioProcesses()" style="width:auto"><option value="ram_mb">Memory</option><option value="cpu_pct">CPU</option><option value="name">Name</option></select></div><div id="studioProcesses" class="table-wrap" aria-live="polite">Refresh to list processes.</div><p class="metric-sub">CPU is a sampled reading; it can be zero when no previous interval exists.</p></div><div class="card"><h3>Storage &amp; power</h3><div id="studioStorage" class="studio-health">Waiting for a live snapshot.</div><h3>Workload profiles</h3><p class="metric-sub">Review recommendations without automatically changing settings.</p><div class="row"><button class="btn sm" onclick="studioCommand('Gaming mode')">Gaming</button><button class="btn sm" onclick="studioCommand('Developer mode')">Developer</button><button class="btn sm" onclick="studioCommand('AI mode')">AI</button><button class="btn sm" onclick="studioCommand('Battery mode')">Battery</button><button class="btn sm" onclick="studioCommand('Cinema mode')">Cinema</button><button class="btn sm" onclick="studioCommand('Smart mode')">Smart</button></div></div></div>
+<div class="grid g2 studio-grid"><div class="card"><h3>Personal appearance</h3><label for="studioTheme">Color theme</label><select id="studioTheme" onchange="setStudioTheme(this.value)"><option value="aurora">Aurora · indigo / mint</option><option value="midnight">Midnight · graphite / blue</option><option value="ember">Ember · charcoal / amber</option><option value="daylight">Daylight · light / violet</option></select><label class="studio-check"><input type="checkbox" id="studioMotion" onchange="setStudioMotion(this.checked)"/> Enable cinematic animations</label><label for="motionQuality">Motion quality</label><select id="motionQuality"><option value="high">High</option><option value="balanced">Balanced</option><option value="saver">Battery saver</option><option value="off">Reduced motion</option></select><p class="metric-sub">Saved locally in this browser. System reduced-motion preferences are respected.</p></div><div class="card"><h3>Workspace</h3><p class="metric-sub">Search all application pages using Ctrl + K. Pin your most-used pages below.</p><div class="row"><select id="studioPinSelect" aria-label="Page to pin"></select><button class="btn" onclick="pinStudioPage()">Pin page</button></div><div class="studio-pins" id="studioPins"></div></div></div>
+</section>
+<section class="page" id="page-camera">
+<div class="page-header"><div><h2 class="page-title">Camera Doctor</h2><div class="page-sub">Live local preview, video signal diagnostics and optional face matching.</div></div></div>
+<div class="grid g2"><div class="card"><h3>Live camera</h3><p class="metric-sub">Camera starts only on your request and stops when you leave this page, hide the tab or after 90 seconds. No microphone access.</p><div class="camera-preview"><video id="cameraVideo" muted playsinline autoplay aria-label="Local webcam preview"></video><div class="camera-outline"></div></div><div class="camera-actions"><button class="btn primary" onclick="loqCamera()">Start camera &amp; test</button><button class="btn" onclick="cameraStart()">Start camera</button><button class="btn" onclick="cameraLiveTest()">Run live test</button><button class="btn danger" onclick="cameraStop()">Stop camera</button></div><p id="cameraMessage" role="status" aria-live="polite">Camera off.</p></div><div class="card"><h3>Live test results</h3><div id="cameraReport">No live test yet.</div><div class="camera-actions"><button class="btn" onclick="studioCommand('Check my camera')">Windows device check</button></div><p class="metric-sub">If the camera fails: check Lenovo privacy shutter, Windows camera settings and browser permission. A standard webcam is not necessarily compatible with Windows Hello.</p></div></div>
+<div class="card"><h3>Experimental webcam face matching</h3><p class="metric-sub">Optional local single-owner matching. This is not Windows Hello, not a login method, not liveness detection, and not authorization for sensitive actions. Photos are not stored; an encrypted descriptor is stored under your Windows account.</p><p id="cameraProfileStatus">Check profile status.</p><label for="cameraPassword">Current PATRIK password (enroll or remove)</label><input id="cameraPassword" type="password" autocomplete="current-password"/><div class="camera-actions"><button class="btn primary" onclick="cameraFaceAction('enroll')">Enroll my face</button><button class="btn" onclick="cameraFaceAction('verify')">Test face match</button><button class="btn danger" onclick="cameraFaceAction('remove')">Delete profile</button><button class="btn" onclick="cameraProfileStatus()">Refresh status</button></div><div id="cameraMatchReport">No face match performed.</div><p class="metric-sub">See CAMERA-RELEASE.md for optional OpenCV/model installation. For secure login, continue using password or Windows Hello.</p></div>
+</section>
+<!-- 1. AI Command Center -->
+<section class="page" id="page-command">
+<div class="page-header">
+<div><h2 class="page-title">AI Command Center</h2><div class="page-sub">Ask questions, investigate issues and run supported actions.</div></div>
+<div class="row">
+<select aria-label="ai Mode Select" id="aiModeSelect" style="width:auto">
+<option value="auto">Auto (Online + Offline Fallback)</option>
+<option value="ollama">Offline Ollama Only</option>
+<option value="openrouter">Online OpenRouter</option>
+</select>
+<label class="pill" style="cursor:pointer"><input id="speakReplies" style="width:auto" type="checkbox"/> Speak Replies</label>
+<button class="btn danger sm" onclick="resetChat()">Reset Chat</button>
+</div>
+</div>
+<div class="grid g2">
+<div class="card">
+<div aria-live="polite" class="chat-box" id="chatBox" role="log"></div>
+<div id="chatWorking" class="motion-thinking" role="status" hidden><span aria-hidden="true"><i></i><i></i><i></i></span> PATRIK is processing your request…</div>
+<div class="row" style="margin-top:12px">
+<input aria-label="Command to PATRIK" class="grow" id="chatInput" onkeydown="if(event.key==='Enter')sendChat()" placeholder="Ask PATRIK (e.g. 'Check Windows for errors', 'Open Chrome', Malayalam supported)..."/>
+<button class="btn primary" id="btnSendChat" onclick="sendChat()">Execute</button>
+<button class="btn" onclick="voiceListenAndRun()">Mic</button>
+</div>
+<div class="row" style="margin-top:8px">
+<button class="btn sm" onclick="quickCmd('Check my laptop performance')">Performance</button>
+<button class="btn sm" id="btnHealthBrief" onclick="showHealthBrief()" title="Read-only; uses local Ollama if available">Explain laptop health</button>
+<button class="btn sm" onclick="quickCmd('Diagnose my internet connection')">Internet</button>
+<button class="btn sm" onclick="quickCmd('Check Windows for errors')">Windows Errors</button>
+<button class="btn sm" onclick="quickCmd('Tell me my battery health')">Battery Health</button>
+<button class="btn sm" onclick="quickCmd('Find my downloaded PDF')">Find PDFs</button>
+<button class="btn sm" onclick="quickCmd('Fix my microphone issue')">Microphone Doctor</button>
+<button class="btn sm" onclick="quickCmd('Test my microphone input')">Test Mic (speak now)</button>
+<button class="btn sm" onclick="quickCmd('Autopilot status')">Autopilot</button>
+<button class="btn sm" onclick="quickCmd('Health history')">Health History</button>
+</div>
+</div>
+<div class="card">
+<h3>Task progress &amp; assistants</h3>
+<div class="metric-sub plan-text" id="lastPlanBox" style="margin-bottom:12px">Send a command to see its plan and verification results.</div>
+<div class="grid g2" id="agentsList"></div>
+</div>
+</div>
+</section>
+<!-- 2. Voice Assistant -->
+<section class="page" id="page-voice">
+<div class="page-header">
+<div><h2 class="page-title">Voice Assistant</h2><div class="page-sub">Speak to PATRIK, check your microphone and manage voice activation.</div></div>
+<button class="btn sm" onclick="loadVoice()">Refresh Devices</button>
+</div>
+<div class="card guardian-card"><div class="row"><div class="grow"><h3>Live Voice · Guardian</h3><p class="metric-sub">Spoken acknowledgement and results for AI chat. Offline English voice, with a Windows speech input option.</p></div><label><input type="checkbox" id="guardianFeedback" onchange="guardianFeedbackChanged()"> Live feedback</label></div><div class="row"><label for="guardianVoiceSelect">Local voice</label><select id="guardianVoiceSelect" class="grow"></select><button class="btn" onclick="guardianTestVoice()">Test voice</button><button class="btn danger" onclick="guardianStop()">Stop voice</button></div><p id="guardianVoiceStatus" role="status" aria-live="polite">Ready · microphone off</p><div class="row"><button class="btn primary" id="guardianListenBtn" onclick="guardianListen()">Listen with Windows</button><button class="btn" onclick="guardianSend()">Send reviewed command</button></div><textarea id="guardianTranscript" rows="2" placeholder="Recognized speech appears here for review" aria-label="Reviewed voice command"></textarea><p class="metric-sub">Capture ends automatically. Uses default microphone; no speech files saved. Disable wake word first. English desktop recognizer required.</p></div>
+<div class="grid g2">
+<div class="card">
+<h3>Voice controls</h3>
+<div class="voice-orb-wrap">
+<div class="voice-orb" id="voiceOrb" data-state="idle" role="status">IDLE</div>
+<div class="motion-wave" id="voiceWave" data-state="idle" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<p class="metric-sub motion-voice-note">Wake microphone · no recent sample</p>
+</div>
+<div class="row" style="justify-content:center;margin-bottom:12px">
+<button class="btn primary" onclick="voiceListenAndRun()">Listen now</button>
+<button class="btn" id="btnWakeWord" onclick="toggleWakeWord()">Enable wake word</button>
+<button class="btn" id="btnMuteMic" onclick="toggleMicMute()">Mute PATRIK mic</button>
+<button class="btn danger" onclick="stopSpeaking()">Stop Speaking</button>
+</div>
+<div class="pre-box" id="voiceStatusBox"></div>
+<div class="card">
+<label for="wakeInput">Microphone</label><select id="wakeInput"><option value="">System default</option></select>
+<label for="wakeSensitivity">Wake sensitivity</label><input id="wakeSensitivity" type="range" min="10" max="95" value="55">
+<label for="wakeTimeout">Listening time in seconds</label><input id="wakeTimeout" type="number" min="2" max="20" value="8">
+<button id="wakeApply" type="button" class="btn">Save voice preferences</button><span role="status" id="wakeFeedback"></span>
+</div><div class="report-panel" id="wakeWordNote"></div><div class="row voice-tools"><button class="btn" onclick="voiceDoctor('Test my microphone input')">Test microphone signal</button><button class="btn" onclick="voiceDoctor('Fix my microphone issue')">Microphone doctor</button></div>
+</div>
+<div class="card">
+<h3>Browser microphone</h3>
+<p class="metric-sub">Record a voice command using this browser. Speech recognition must be available on PATRIK.</p>
+<div class="row" style="margin-bottom:12px">
+<button class="btn primary" id="btnBrowserRec" onclick="toggleBrowserRecord()">Start recording</button>
+<select aria-label="voice Lang" id="voiceLang" style="width:auto">
+<option value="auto">Auto Language (EN / ML)</option>
+<option value="en">English</option>
+<option value="ml">Malayalam</option>
+</select>
+</div>
+<div class="report-panel" id="voiceTranscriptOut">No voice command executed yet.</div>
+<h3 style="margin-top:16px">Test speaker voice</h3>
+<div class="row">
+<input aria-label="tts Test Input" class="grow" id="ttsTestInput" value="PATRIK AI Ultimate systems are online."/>
+<button class="btn" onclick="speakText()">Speak</button>
+</div>
+</div>
+</div>
+</section>
+<!-- 3. System Overview -->
+<section class="page" id="page-overview">
+<div class="page-header">
+<div><h2 class="page-title">System Overview</h2><div class="page-sub">Live Lenovo LOQ / Windows 11 Telemetry</div></div>
+<button class="btn sm" onclick="refreshTelemetry()">Refresh Now</button>
+</div>
+<div class="grid g4" id="overviewCards"></div>
+<div class="grid g2" style="margin-top:14px">
+<div class="card"><h3>Live CPU &amp; RAM History (%)</h3><canvas class="chart" height="170" id="overviewChart" width="600"></canvas></div>
+<div class="card"><h3>Battery Health &amp; Hardware</h3><div class="report-panel" id="overviewHardware"></div><button class="btn sm" onclick="loadBatteryHealth()">Refresh Windows Battery Report</button></div>
+</div>
+</section>
+<!-- 4. System Doctor -->
+<section class="page" id="page-doctor">
+<div class="page-header">
+<div><h2 class="page-title">Autonomous System Doctor</h2><div class="page-sub">Real Windows Diagnostics, 12-Step Repair Lifecycle &amp; Verification Reports</div></div>
+<button class="btn primary" onclick="runDiagnostics()">Run Full Windows Diagnostics</button>
+</div>
+<div class="grid g2">
+<div class="card">
+<h3>Detected Findings</h3>
+<div id="doctorFindings">Click "Run Full Windows Diagnostics" to inspect Event Logs, services, drivers, disk, and temp bloat.</div>
+</div>
+<div class="card">
+<h3>Authorized Repair Workflows</h3>
+<div id="repairCatalog"></div>
+</div>
+</div>
+<div class="card" style="margin-top:14px">
+<h3>Diagnostic Evidence &amp; Repair Reports</h3>
+<div class="report-panel" id="doctorReportView"></div>
+</div>
+</section>
+<!-- 5. Performance Monitor -->
+<section class="page" id="page-performance">
+<div class="page-header">
+<div><h2 class="page-title">Performance Monitor</h2><div class="page-sub">CPU, NVIDIA GPU, Memory, Disks &amp; Top Processes</div></div>
+<button class="btn sm" onclick="loadPerformance()">Refresh Processes</button>
+</div>
+<div class="card">
+<h3>CPU / GPU / RAM Telemetry</h3>
+<canvas class="chart" height="180" id="perfChart" width="900"></canvas>
+</div>
+<div class="card" style="margin-top:14px">
+<h3>Top Resource-Using Processes</h3>
+<div class="table-wrap"><table id="procTable"><thead><tr><th>PID</th><th>Name</th><th>RAM (MB)</th><th>CPU %</th><th>Status</th></tr></thead><tbody></tbody></table></div>
+</div>
+</section>
+<!-- 6. Wi-Fi Sense -->
+<section class="page" id="page-wifi">
+<div class="page-header">
+<div><h2 class="page-title">Wi-Fi Sense &amp; Network Intelligence</h2><div class="page-sub">Signal, Band, Channel, Gateway Latency, DNS Tests &amp; Authorized Recovery</div></div>
+<div class="row">
+<button class="btn primary" onclick="loadNetwork()">Run Network Diagnostics</button>
+<button class="btn" onclick="flushDns()">Flush DNS &amp; Verify</button>
+</div>
+</div>
+<div class="grid g3" id="wifiCards"></div>
+<div class="card" style="margin-top:14px">
+<h3>Network Traffic &amp; Detailed Diagnostics</h3>
+<div class="report-panel" id="wifiDetails"></div>
+</div>
+</section>
+<!-- 7. Windows Control -->
+<section class="page" id="page-windows">
+<div class="page-header">
+<div><h2 class="page-title">Windows Control Engine</h2><div class="page-sub">Applications, Window Management, Audio, Display &amp; Confirmation-Gated Power</div></div>
+<button class="btn sm" onclick="loadWindowsControl()">Refresh Apps &amp; Settings</button>
+</div>
+<div class="grid g2">
+<div class="card">
+<h3>Application Launcher</h3>
+<div class="row" style="margin-bottom:10px">
+<input aria-label="App name (e.g. Chrome, Notepad, Calculator, Explorer)" class="grow" id="appLaunchInput" placeholder="App name (e.g. Chrome, Notepad, Calculator, Explorer)"/>
+<button class="btn primary" onclick="launchApp()">Open App</button>
+</div>
+<div id="installedAppsList" style="max-height:220px;overflow:auto"></div>
+</div>
+<div class="card">
+<h3>Volume, Brightness &amp; Power</h3>
+<label for="volSlider">Master Volume — <output id="volumeValue">Checking…</output></label>
+<div class="row" style="margin-bottom:10px">
+<input class="grow" disabled="" id="volSlider" max="100" min="0" type="range" value="50"/>
+<button class="btn sm" disabled="" id="btnApplyVolume" onclick="applyVolume()">Apply</button>
+<button class="btn sm" disabled="" id="btnToggleMute" onclick="toggleWinMute()">Mute/Unmute</button>
+</div>
+<label for="brightSlider">Display Brightness — <output id="brightnessValue">Checking…</output></label>
+<div class="row" style="margin-bottom:14px">
+<input class="grow" disabled="" id="brightSlider" max="100" min="5" type="range" value="70"/>
+<button class="btn sm" disabled="" id="btnApplyBrightness" onclick="applyBrightness()">Apply</button>
+</div>
+<h3>Power Management (Requires Confirmation)</h3>
+<div class="row">
+<button class="btn" onclick="powerAction('lock')">Lock</button>
+<button class="btn" onclick="powerAction('sleep')">Sleep</button>
+<button class="btn danger" onclick="powerAction('restart')">Restart</button>
+<button class="btn danger" onclick="powerAction('shutdown')">Shutdown</button>
+</div>
+</div>
+</div>
+<div class="card" style="margin-top:14px">
+<h3>Running Applications &amp; Open Windows</h3>
+<div class="table-wrap"><table id="runningAppsTable"><thead><tr><th>PID</th><th>App</th><th>Window Title</th><th>RAM MB</th><th>Actions</th></tr></thead><tbody></tbody></table></div>
+</div>
+</section>
+<!-- 8. Remote Control -->
+<section class="page" id="page-remote">
+<div class="page-header">
+<div><h2 class="page-title">Access &amp; Account Security</h2><div class="page-sub">Pair your phone once on a trusted network. Manage your account and revoke access here.</div></div>
+<button class="btn sm" onclick="loadRemote()">Refresh Remote Status</button>
+</div>
+<div class="grid g2">
+<div class="card">
+<h3>Trusted phone</h3>
+<p>One phone can launch approved apps, use media, preview your desktop and send supported input for 90 days. Keep this on private Wi-Fi only.</p>
+<div class="row"><select id="trustHost" aria-label="Private laptop address"></select>
+<button type="button" class="btn primary" id="trustEnable">Pair without QR</button>
+<button type="button" class="btn" id="trustRevoke">Revoke phone</button></div>
+<p id="trustStatus" role="status">Checking phone access…</p>
+<div id="trustCode" class="report-panel" hidden></div>
+<details><summary>Local dashboard network status</summary>
+<button id="btnToggleRemote" hidden disabled></button>
+<div class="pill ok" id="pairingResult" style="display:none;margin-bottom:10px"></div>
+<div class="report-panel" id="remoteStatusBox"></div></details>
+</div>
+<div class="card">
+<h3>Registered Mobile Devices &amp; Active Sessions</h3>
+<h3>Google account</h3><input id="googlePassword" type="password" autocomplete="current-password" aria-label="Current PATRIK password" placeholder="Current PATRIK password"/><button class="btn primary" type="button" id="googleLogin" disabled>Sign in with Google</button><p class="sub" id="googleStatus" role="status"></p><div id="devicesList"></div>
+<h3 style="margin-top:14px">Change Access Password</h3>
+<div class="row">
+<div class="password-fields">
+<label for="newPasswordInput">New password (8+ characters; 16 recommended)</label>
+<input autocomplete="new-password" id="newPasswordInput" minlength="8" placeholder="Enter new password" type="password"/>
+<label for="confirmPasswordInput">Confirm new password</label>
+<input autocomplete="new-password" id="confirmPasswordInput" placeholder="Repeat new password" type="password"/>
+<div class="row"><button class="btn sm" id="showPassword" onclick="togglePassword()">Show passwords</button><button class="btn primary" onclick="changePassword()">Update Password</button></div>
+</div>
+</div>
+</div>
+</div>
+<div class="card guardian-card"><h3>Windows Hello · Owner verification</h3><p class="metric-sub">Optional password + native verification. Face requires a compatible Windows Hello camera. PIN or fingerprint may be offered by Windows. No face photos stored. Password-only recovery remains available.</p><p id="guardianAuthStatus" role="status">Check enrollment status.</p><label for="guardianPassword">Current PATRIK password</label><input id="guardianPassword" type="password" autocomplete="current-password" placeholder="Confirm your password"><div class="row"><button class="btn primary" id="guardianEnrollBtn" onclick="guardianEnroll()">Enroll Windows Hello</button><button class="btn" id="guardianRemoveBtn" onclick="guardianEnroll(true)">Remove enrollment</button><button class="btn" onclick="guardianStatus()">Refresh</button><a href="http://localhost:8766/" class="btn">Open localhost</a></div></div>
+</section>
+<!-- 9. Live Screen -->
+<section class="page" id="page-screen">
+<div class="page-header">
+<div><h2 class="page-title">Live Screen &amp; Computer Vision</h2><div class="page-sub">Permission-Gated Screen Streaming, WinRT OCR &amp; Remote Input</div></div>
+<div class="row">
+<button class="btn primary" id="btnApproveScreen" onclick="toggleScreenPermission(true)">Approve Screen Sharing</button>
+<button class="btn danger" onclick="toggleScreenPermission(false)">Revoke</button>
+<button class="btn" disabled="" id="btnConnectScreen" onclick="startScreenWs()">Connect Live Stream</button><button class="btn" onclick="stopScreen();loadScreenStatus()">Disconnect</button>
+<button class="btn" onclick="analyzeScreenOcr()">Capture &amp; OCR</button>
+</div>
+</div>
+<div class="grid g2">
+<div class="card">
+<h3>Live Screen View</h3><p id="screenStatus" role="status">Checking sharing permission…</p>
+<img alt="Approve screen sharing and connect stream to view" class="screen-view" id="liveScreenImg"/>
+<div class="row" style="margin-top:10px">
+<input aria-label="Send text input to active window..." class="grow" id="remoteTypeInput" placeholder="Send text input to active window..."/>
+<button class="btn sm" onclick="sendRemoteType()">Type</button>
+</div>
+</div>
+<div class="card">
+<h3>Screen OCR / Vision Analysis</h3>
+<div class="report-panel" id="screenOcrOut">Click "Capture &amp; OCR" to extract visible text via Windows WinRT OCR.</div>
+</div>
+</div>
+</section>
+<!-- 10. File Manager -->
+<section class="page" id="page-files">
+<div class="page-header">
+<div><h2 class="page-title">Intelligent File Manager</h2><div class="page-sub">Scoped to Authorized Directories • Recycle Bin Safe Deletion • Storage &amp; Duplicate Analysis</div></div>
+<div class="row">
+<button class="btn sm" onclick="browseFiles()">Refresh</button>
+<button class="btn sm" onclick="analyzeStorage()">Storage &amp; Duplicates</button>
+</div>
+</div>
+<div class="card" style="margin-bottom:14px">
+<div class="row">
+<input aria-label="Directory path..." class="grow" id="fileDirInput" placeholder="Directory path..."/>
+<button class="btn" onclick="browseFiles($('fileDirInput').value)">Open</button>
+<input aria-label="Search filename..." class="grow" id="fileSearchInput" placeholder="Search filename..."/>
+<button class="btn primary" onclick="searchFiles()">Search</button>
+</div>
+</div>
+<div class="grid g2">
+<div class="card">
+<h3>Files &amp; Folders</h3>
+<div id="filesTableWrap" style="max-height:380px;overflow:auto"></div>
+</div>
+<div class="card">
+<h3>Preview / Storage Analysis</h3>
+<div class="report-panel" id="filePreviewOut">Select a file to preview or click Storage &amp; Duplicates.</div>
+</div>
+</div>
+</section>
+<!-- 11. Developer Workspace -->
+<section class="page" id="page-developer">
+<div class="page-header">
+<div><h2 class="page-title">Software Developer Workspace</h2><div class="page-sub">Scoped Project Creation, AST Code Analysis, Git Status &amp; Pytest Execution</div></div>
+<button class="btn sm" onclick="loadDev()">Refresh</button>
+</div>
+<div class="grid g2">
+<div class="card">
+<h3>Create Project &amp; Workspace Tools</h3>
+<div class="row" style="margin-bottom:8px">
+<select aria-label="dev Ws Select" class="grow" id="devWsSelect"></select>
+<select aria-label="dev Tpl Select" id="devTplSelect" style="width:auto"><option value="python">Python</option><option value="web">HTML/CSS/JS</option></select>
+</div>
+<div class="row" style="margin-bottom:12px">
+<input aria-label="New project name..." class="grow" id="devProjName" placeholder="New project name..."/>
+<button class="btn primary" onclick="createDevProject()">Create Project</button>
+</div>
+<div class="row">
+<button class="btn" onclick="devGitStatus()">Git Status</button>
+<button class="btn" onclick="devDeps()">Inspect Dependencies</button>
+<button class="btn" onclick="devRunTests()">Run Pytest</button>
+</div>
+</div>
+<div class="card">
+<h3>Output &amp; Activity History</h3>
+<div class="report-panel" id="devOutput"></div>
+</div>
+</div>
+</section>
+<!-- 12. Browser Automation -->
+<section class="page" id="page-browser">
+<div class="page-header">
+<div><h2 class="page-title">Browser Automation (Playwright)</h2><div class="page-sub">Authorized Web Extraction, Search &amp; Screenshots (Treats Webpages as Untrusted Data)</div></div>
+</div>
+<div class="card" style="margin-bottom:14px">
+<div class="row">
+<input aria-label="https://example.com or search query..." class="grow" id="browserUrlInput" placeholder="https://example.com or search query..."/>
+<button class="btn primary" onclick="browserOpenUrl()">Open &amp; Extract</button>
+<button class="btn" onclick="browserSearch()">Web Search</button>
+</div>
+</div>
+<div class="grid g2">
+<div class="card"><h3>Extracted Page Content</h3><div class="report-panel" id="browserTextOut"></div></div>
+<div class="card"><h3>Captured Screenshot</h3><img alt="Browser screenshot preview" class="screen-view" id="browserShotImg"/></div>
+</div>
+</section>
+<!-- 13. Security Center -->
+<section class="page" id="page-security">
+<div class="page-header">
+<div><h2 class="page-title">Security Center</h2><div class="page-sub">Windows Defender, Firewall, USB Devices, Network Connections &amp; Process Review</div></div>
+<div class="row">
+<button class="btn primary" onclick="loadSecurity()">Refresh Security Scan</button>
+<button class="btn" onclick="triggerDefenderScan()">Request Defender Quick Scan</button>
+</div>
+</div>
+<div class="grid g2">
+<div class="card"><h3>Defender &amp; Firewall</h3><div class="report-panel" id="secDefenderOut"></div></div>
+<div class="card"><h3>USB, Connections &amp; Flagged Processes</h3><div class="report-panel" id="secNetOut"></div></div>
+</div>
+</section>
+<!-- 14. Automation Center -->
+<section class="page" id="page-automation">
+<div class="page-header">
+<div><h2 class="page-title">Automation &amp; Scheduling Center</h2><div class="page-sub">APScheduler Jobs, Health Watches, Reminders &amp; Execution History</div></div>
+<button class="btn sm" onclick="loadSchedules()">Refresh</button>
+</div>
+<div class="card" style="margin-bottom:14px">
+<h3>Create Reminder or Recurring Task</h3>
+<div class="row">
+<input aria-label="Task name" class="grow" id="schedName" placeholder="Task name"/>
+<select aria-label="sched Type" id="schedType" style="width:auto">
+<option value="reminder">Reminder</option>
+<option value="diagnostics">Diagnostics</option>
+<option value="network_check">Network Check</option>
+</select>
+<input aria-label="interval:60 or cron:0 9 * * *" id="schedSpec" placeholder="interval:60 or cron:0 9 * * *" style="width:160px" value="interval:3600"/>
+<input aria-label="Reminder message" class="grow" id="schedMsg" placeholder="Reminder message"/>
+<button class="btn primary" onclick="createSchedule()">Save Schedule</button>
+</div>
+</div>
+<div class="card"><div id="schedulesList"></div></div>
+</section>
+<!-- 15. Memory Manager -->
+<section class="page" id="page-memory">
+<div class="page-header">
+<div><h2 class="page-title">Memory Manager (SQLite)</h2><div class="page-sub">Personal Notes, Learned Preferences, Task History &amp; Export</div></div>
+<div class="row">
+<button class="btn sm" onclick="loadMemory()">Refresh</button>
+<a class="btn sm" href="/api/memory/export" style="text-decoration:none" target="_blank">Export JSON</a>
+</div>
+</div>
+<div class="grid g2">
+<div class="card">
+<h3>Search &amp; Add Note</h3>
+<div class="row" style="margin-bottom:10px">
+<input aria-label="Search memory..." class="grow" id="memSearchInput" placeholder="Search memory..."/>
+<button class="btn" onclick="searchMemory()">Search</button>
+</div>
+<input aria-label="Note title" id="noteTitle" placeholder="Note title" style="margin-bottom:6px"/>
+<textarea aria-label="Note content..." id="noteContent" placeholder="Note content..." rows="3"></textarea>
+<button class="btn primary" onclick="addNote()" style="margin-top:8px">Save Note</button>
+<h3 style="margin-top:16px">Add Preference / Feedback</h3>
+<div class="row">
+<input aria-label="Key (e.g. response_style)" class="grow" id="prefKey" placeholder="Key (e.g. response_style)"/>
+<input aria-label="Value" class="grow" id="prefVal" placeholder="Value"/>
+<button class="btn" onclick="addPreference()">Save</button>
+</div>
+</div>
+<div class="card"><h3>Stored Notes &amp; Preferences</h3><div class="report-panel" id="memoryOut"></div></div>
+</div>
+</section>
+<!-- 16. Administrator Permissions -->
+<section class="page" id="page-permissions">
+<div class="page-header">
+<div><h2 class="page-title">Administrator Permissions &amp; UAC Registry</h2><div class="page-sub">4-Level Risk Control, Pending Approvals, Preapprovals &amp; Audit History</div></div>
+<button class="btn sm" onclick="loadPermissions()">Refresh</button>
+</div>
+<div class="grid g2">
+<div class="card"><h3>Pending Approval Requests</h3><div id="pendingPerms"></div><h3 style="margin-top:16px">Last approval result</h3><div class="report-panel" id="permExecutionOut">No action processed.</div></div>
+<div class="card"><h3>Preapproved Level-3 &amp; Validated Admin Registry</h3><div class="report-panel" id="permStatusOut"></div></div>
+</div>
+</section>
+<!-- 17. Notifications -->
+<section class="page" id="page-notifications">
+<div class="page-header">
+<div><h2 class="page-title">Notifications Center</h2><div class="page-sub">Prioritized System, Security, Battery &amp; Repair Alerts</div></div>
+<button class="btn sm" onclick="markNotificationsRead()">Mark All Read</button>
+</div>
+<div class="card"><div id="notificationsList"></div></div>
+</section>
+<!-- 18. Activity Logs -->
+<section class="page" id="page-logs">
+<div class="page-header">
+<div><h2 class="page-title">Activity &amp; Audit Logs</h2><div class="page-sub">Review application activity and security events. Technical details are available when needed.</div></div>
+<button class="btn sm" onclick="loadLogs()">Refresh Logs</button>
+</div>
+<div class="card"><div class="report-panel" id="logsOut" style="max-height:600px"></div></div>
+</section>
+<!-- 19. Settings -->
+<section class="page" id="page-settings">
+<div class="page-header">
+<div><h2 class="page-title">Settings &amp; Credentials</h2><div class="page-sub">AI Models, OpenRouter Key (Windows Credential Manager), Voice &amp; Quiet Hours</div></div>
+<button class="btn primary" onclick="saveSettings()">Save Settings</button>
+</div>
+<div class="grid g2">
+<div class="card">
+<h3>AI &amp; Provider Configuration</h3>
+<label for="setOllamaModel">Ollama Model</label><input autocomplete="off" id="setOllamaModel" list="localModelOptions"/><datalist id="localModelOptions"><option value="qwen2.5:7b-instruct"><option value="llama3.2:3b"></option></option></datalist><p class="metric-sub">Select an installed model. Model availability and speed depend on your laptop.</p>
+<label style="margin-top:8px;display:block">OpenRouter Model</label><input aria-label="Open Router Model" id="setOpenRouterModel"/>
+<label style="margin-top:8px;display:block">OpenRouter API Key (stored in Windows Credential Manager)</label>
+<div class="row"><input aria-label="Enter new key" autocomplete="new-password" class="grow" id="setOrKey" placeholder="Enter new key" type="password"/><button class="btn sm" onclick="saveOrKey()">Update Key</button><button class="btn danger sm" onclick="removeOrKey()">Remove Key</button></div>
+<label style="margin-top:10px;display:flex;gap:8px;align-items:center"><input id="setOfflineOnly" style="width:auto" type="checkbox"/> Force Offline-Only AI Mode</label>
+</div>
+<div class="card">
+<h3>Voice, Doctor &amp; Quiet Hours</h3>
+<label>Whisper STT Model</label>
+<select aria-label="Whisper Model" id="setWhisperModel"><option value="tiny">tiny (fastest)</option><option value="base">base</option><option value="small">small (more accurate for Malayalam)</option></select>
+<label style="margin-top:8px;display:block">TTS Speaking Speed</label><input aria-label="Tts Rate" id="setTtsRate" max="300" min="90" type="number"/>
+<label style="margin-top:8px;display:block">System Doctor Mode</label>
+<select aria-label="Doctor Mode" id="setDoctorMode"><option value="monitoring_only">Monitoring Only</option><option value="smart_maintenance">Smart Maintenance</option><option value="manual_repair">Manual Repair</option><option value="admin_repair">Administrator Repair</option><option value="scheduled">Scheduled Health Checks</option></select>
+<label style="margin-top:10px;display:flex;gap:8px;align-items:center"><input id="setQuietHours" style="width:auto" type="checkbox"/> Enable Quiet Hours (23:00 - 07:00)</label>
+</div>
+</div>
+</section>
+<!-- 20. About -->
+<section class="page" id="page-about">
+<div class="page-header">
+<div><h2 class="page-title">About &amp; System Information</h2><div class="page-sub">PATRIK AI Ultimate Diagnostics, Database Integrity &amp; Runtime Status</div></div>
+<button class="btn sm" onclick="loadAbout()">Refresh</button>
+</div>
+<div class="card"><div class="report-panel" id="aboutOut"></div></div>
+</section>
+</main>
+</div>
+<dialog id="studioPalette" class="studio-palette"><div class="studio-section-title"><h3>Find a page</h3><button class="btn sm" onclick="closeStudioSearch()">Close</button></div><input id="studioQuery" type="search" placeholder="Search pages…" aria-label="Search application pages" autocomplete="off"/><div id="studioSearchResults" class="studio-search-results"></div></dialog>
+<script src="/static/studio.js?v=6.1"></script>
+<script src="/static/guardian-auth.js?v=8"></script>
+<script src="/static/guardian.js?v=7"></script>
+<script src="/static/camera.js?v=8-loq"></script>
+<script src="/static/app.js?v=11"></script>
+<script src="/static/loq.js?v=1"></script><script src="/static/pulse.js?v=2"></script><script src="/static/google-login.js"></script><script src="/static/trust.js?v=1"></script></body>
+</html>

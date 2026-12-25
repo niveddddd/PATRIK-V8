@@ -1,0 +1,46 @@
+// Run with Node.js. Uses a mocked DOM and network, never calls Windows.
+const fs=require('fs'), vm=require('vm'), assert=require('assert/strict');
+const path=require('path');
+const elements=new Map();
+const get=id=>{if(!elements.has(id))elements.set(id,{id,textContent:'',dataset:{},hidden:true,value:'',disabled:false,addEventListener(){},removeAttribute(){},classList:{toggle(){},remove(){}}});return elements.get(id);};
+const context=vm.createContext({document:{getElementById:get,addEventListener(){}},window:{addEventListener(){}},navigator:{},Headers,FormData,console,setTimeout,clearTimeout,localStorage:{removeItem(){}},location:{replace(){}},fetch:async()=>{throw Error('not mocked')}});
+const src=fs.readFileSync(path.join(__dirname,'../frontend/static/app.js'),'utf8').replace(/init\(\)\.catch\(displayError\);\s*$/,'');
+vm.runInContext(src,context);
+const run=code=>vm.runInContext(code,context);
+(async()=>{
+ const bad=`<img src=x onerror="bad()"> & O'Brien`;
+ context.bad=bad;
+ const escaped=run('String(h`<span>${bad}</span>`)');
+ assert.equal(escaped,'<span>&lt;img src=x onerror=&quot;bad()&quot;&gt; &amp; O&#39;Brien</span>');
+ assert.equal(run('String(h`<div>${h`<button data-arg="${bad}">Run</button>`}</div>`)'),'<div><button data-arg="&lt;img src=x onerror=&quot;bad()&quot;&gt; &amp; O&#39;Brien">Run</button></div>');
+ const mock=(status,data)=>{context.fetch=async(url,opts)=>{context.last=opts;return {status,ok:status>=200&&status<300,json:async()=>data}};};
+ mock(200,{ok:false,error:'failed'});await assert.rejects(run('api("/api/test")'),/failed/);
+ mock(200,{ok:false,skipped:true});await assert.rejects(run('api("/api/voice/speak",{method:"POST"})'),/Voice output: The operation was skipped/);
+ mock(200,{ok:false,error:true,detail:{message:'Real error'}});await assert.rejects(run('api("/api/test")'),/Real error/);
+ mock(200,{ok:false,output:{error:'Nested error'}});await assert.rejects(run('api("/api/test")'),/Nested error/);
+ mock(200,{ok:false,exit_code:2});await assert.rejects(run('api("/api/dev/run-tests")'),/Developer tests: The operation exited with code 2/);
+ mock(200,{ok:false});await assert.rejects(run('api("/api/voice/listen")'),/Voice listening: The server reported a failed operation but supplied no reason/);
+ mock(500,{ok:false});await assert.rejects(run('api("/api/test")'),/HTTP 500/);
+ mock(403,{detail:'denied'});await assert.rejects(run('api("/api/test")'),/denied/);
+ mock(422,{detail:[{msg:'Required field'}]});await assert.rejects(run('api("/api/test")'),/Required field/);
+ mock(200,{ok:true,requires_approval:true});run('CSRF="test-token"');await run('api("/api/test",{method:"POST",body:"{}"})');assert.equal(context.last.headers.get('X-CSRF'),'test-token');assert.match(get('uiNotice').textContent,/Approval required/);
+ context.fetch=async()=>{throw Error('network')};await assert.rejects(run('api("/api/test")'),/Cannot reach PATRIK/);
+ mock(200,{ok:true});await run('api("/api/test",{method:"POST",body:new FormData()})');assert.equal(context.last.headers.has('Content-Type'),false);
+ get('newPasswordInput').value='long-password';get('confirmPasswordInput').value='different';await run('changePassword()');assert.match(get('uiNotice').textContent,/do not match/);
+ // v5.2 report presentation tests: valid embedded JSON, escaping and hidden details.
+ context.reportData={ok:true,signal_detected:false,peak_pct:0.003,device:bad,records:[]};
+ const report=run('String(reportMarkup(reportData))');
+ assert.match(report,/Peak microphone signal/);assert.match(report,/0\.003/);assert.match(report,/Audio signal detected/);assert.match(report,/>No</);assert.match(report,/No records returned/);
+ assert.match(report,/<details class="technical-details"><summary>Technical details<\/summary>/);assert.doesNotMatch(report,/<details[^>]*\bopen\b/);assert.doesNotMatch(report,/<img src=x/);
+ context.mixed='Investigation only. microphone_devices: '+JSON.stringify([{FriendlyName:bad,Status:'OK'}])+'\nNo settings changed.';
+ const parsed=JSON.parse(run('JSON.stringify(splitReportText(mixed))'));assert.equal(parsed.length,3);assert.equal(parsed[1].data[0].FriendlyName,bad);assert.match(parsed[2].text,/No settings changed/);
+ const msg=run('String(assistantMarkup(mixed))');assert.match(msg,/Device name/);assert.doesNotMatch(msg,/<img src=x/);assert.match(msg,/No settings changed/);
+ context.plain='Not JSON: [broken] and {example}';assert.equal(run('splitReportText(plain)[0].text'),context.plain);
+ context.nested='Details: '+JSON.stringify({text:'braces } [ and \" quotes',items:[{ok:false}]});assert.equal(run('splitReportText(nested).length'),2);
+ assert.match(run('String(reportMarkup({ok:false,verified:false}))'),/Request failed/);
+ assert.match(run('String(reportMarkup(Array.from({length:13},(_,i)=>i)))'),/1 more records/);
+ assert.match(run('String(reportMarkup({items:null}))'),/Not reported/);
+ context.legacy='Before\n**Technical details**\n&#x20; camera status';const legacy=run('String(assistantMarkup(legacy))');assert.doesNotMatch(legacy,/\*\*Technical details\*\*|&amp;#x20;/);
+ console.log('PASS: v5.2 readable report fields, nested JSON, escaped content, collapsed technical details, empty records, failure labels and record limits.');
+ console.log('PASS: escaping, nested markup, HTTP error, operation error, validation error, approval and CSRF, network failure, multipart header, password mismatch.');
+})().catch(e=>{console.error(e);process.exitCode=1});

@@ -1,0 +1,10 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
+const base=path.join(__dirname,'../frontend/static');
+const ctx=vm.createContext({atob,btoa,Uint8Array,console,window:{},document:{},location:{hostname:'localhost'},splitReportText:s=>[{text:s}]});
+for(const f of ['guardian-auth.js','guardian.js'])vm.runInContext(fs.readFileSync(path.join(base,f),'utf8'),ctx);
+assert.equal(vm.runInContext('guardianB64(guardianBytes("_-8"))',ctx),'_-8');
+assert.equal(vm.runInContext('guardianOptions({challenge:"YQ",allowCredentials:[{id:"Yg"}]},false).allowCredentials[0].id[0]',ctx),98);
+assert.match(vm.runInContext('guardianReplyText({verification:{status:"awaiting_approval"},reply:"Done"})',ctx),/approval is required/);
+assert.match(vm.runInContext('guardianReplyText({ok:false,reply:"Error"})',ctx),/did not complete/);
+assert.equal(vm.runInContext('guardianReplyText({reply:"Audio service running."})',ctx),'Audio service running.');
+console.log('PASS: credential serialization, approval and failed-operation voice feedback.');

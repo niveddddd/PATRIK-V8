@@ -1,0 +1,2 @@
+# Optional Windows Hello credential support; existing password login and voice work without this package.
+webauthn>=2.2,<3

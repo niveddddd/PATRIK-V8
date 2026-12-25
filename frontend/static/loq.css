@@ -1,0 +1,28 @@
+.loq{position:relative;isolation:isolate;overflow:hidden;border-radius:22px;background:radial-gradient(ellipse at 85% 65%,#164450,transparent 46%),linear-gradient(118deg,#111b30,#101729);color:#f3f9ff;border:1px solid #35526a;padding:clamp(20px,3vw,44px)}
+.loq-body{position:relative;width:min(74%,760px)}
+.loq-label,.loq-tools b{font:600 11px ui-monospace,Consolas,monospace;letter-spacing:2px;color:#79ead7}
+.loq time{margin-left:18px;color:#b2c8e5;letter-spacing:1px}
+.loq h2{font:600 clamp(28px,3vw,48px)/1.14 'Segoe UI',sans-serif;letter-spacing:-1.6px;margin:14px 0 22px;color:white}
+#loqAsk{display:flex;gap:6px;border:1px solid #648199;background:#0a1629;padding:6px;border-radius:16px}
+#loqAsk:focus-within{outline:2px solid #82f1dd}
+#loqAsk input{flex:1;min-width:0;background:none;color:white;border:0;box-shadow:none;outline:none;padding:10px;font-size:15px}
+#loqAsk input::placeholder{color:#adc0d5}
+.loq button,.loq-tools button{font:inherit;cursor:pointer;transition:background .18s;border-radius:10px}
+#loqAsk button{background:#83ecd7;color:#082526;font-weight:700;padding:12px 16px;border:0}
+#loqAsk button:hover{background:white}
+.loq-row,.loq-tools{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.loq-row button{background:#ffffff08;border:1px solid #ffffff38;color:#d6e6fa;padding:7px 12px;font-size:13px}
+.loq-row button:hover{background:#ffffff20}
+.loq-art{position:absolute;right:3%;top:50%;transform:translateY(-50%);width:21%;aspect-ratio:1;border-radius:100%;background:repeating-conic-gradient(#8cfff180 0deg 1deg,transparent 1deg 5deg);mask-image:radial-gradient(circle,black 54%,transparent 55% 62%,black 63%);box-shadow:0 0 50px #6cfff655}
+.loq-art:before{content:'';position:absolute;inset:12%;border-radius:50%;background:radial-gradient(circle,#fff 1%,#7ffff4 4%,#20c6c366 16%,#0e253a 34%,#73f9eb 35%,#10283d 37% 54%,#69c9f9 55%,#0e253a 57%);border:3px solid #89fff3;border-right-color:#4883a0}
+.loq-tools{margin:14px 0}
+.loq-tools button{flex:1 1 160px;text-align:left;background:var(--panel);border:1px solid var(--line);color:var(--text);padding:16px}
+.loq-tools button:hover{background:var(--hover);border-color:var(--accent)}
+.loq-tools b{float:right;color:var(--accent)}
+.loq-tools strong,.loq-tools small{display:block}
+.loq-tools small{margin-top:6px;color:var(--muted)}
+#loqResult p{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:10px 0}
+#loqResult meter{flex:1;accent-color:var(--accent2)}
+.loq-next{border-left:3px solid var(--accent2);padding:10px 14px;background:var(--surface);margin:10px 0;border-radius:6px}
+.loq-next button{margin:8px 8px 0 0}
+@media(max-width:760px){.loq-body{width:100%}.loq-art{display:none}.loq time{display:none}.loq-tools button{flex-basis:130px}#loqAsk button{padding:8px;font-size:13px}}

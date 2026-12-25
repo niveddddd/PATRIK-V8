@@ -1,0 +1,2 @@
+# Optional for experimental webcam face matching. Camera Doctor works without OpenCV.
+opencv-python>=4.10,<5

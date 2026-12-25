@@ -1,0 +1,1 @@
+"""PATRIK AI Ultimate package."""

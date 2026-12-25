@@ -1,0 +1,25 @@
+.loq-art{mask-image:none;background:none;perspective:480px;--signal:#75f5dc;pointer-events:none}
+.loq-art:before{inset:28%;border:0;background:radial-gradient(circle at 38% 34%,white,var(--signal) 9%,#1886b7 35%,#071e39 71%);box-shadow:inset -4px -6px 15px #75f5dc66,0 0 34px color-mix(in srgb,var(--signal) 50%,transparent);animation:breath 4s ease-in-out infinite}
+.loq-art i{position:absolute;inset:9%;border-radius:50%;border:1px solid var(--signal);border-bottom-color:transparent;animation:ellipse 12s linear infinite;--angle:55deg}
+.loq-art i:after{content:'';position:absolute;left:49%;top:-3px;width:6px;height:6px;border-radius:100%;background:white;box-shadow:0 0 10px var(--signal)}
+.loq-art i:nth-child(2){--angle:-58deg;animation-direction:reverse;animation-duration:18s}
+.loq-art i:nth-child(3){inset:4%;--angle:0deg;border:2px dotted var(--signal);animation-duration:55s;opacity:.5}
+.loq-art i:nth-child(4){inset:17%;--angle:38deg;animation-duration:7s}
+.loq-art[data-phase=offline]{--signal:#96aaba;filter:grayscale(1)}
+.loq-art[data-phase=thinking]{--signal:#bd92ff}
+.loq-art[data-phase=listening]{--signal:#4bdcff}
+.loq-art[data-phase=speaking]{--signal:#8affc0}
+.loq-art[data-phase=stopped]{--signal:#ff626d}
+.loq-art:is([data-phase=offline],[data-phase=stopped]) i{animation-play-state:paused}
+.loq-art:is([data-phase=thinking],[data-phase=speaking],[data-phase=listening]):before{animation-duration:1.25s}
+@keyframes ellipse{from{transform:rotateZ(0) rotateX(var(--angle)) rotateZ(0)}to{transform:rotateZ(360deg) rotateX(var(--angle)) rotateZ(360deg)}}
+@keyframes breath{50%{transform:scale(1.1);filter:brightness(1.25)}}
+.pulseMeters{display:flex;gap:24px;margin-top:20px;width:min(100%,400px);font:12px Consolas,monospace;color:#9cdcd7}
+.pulseMeters div{flex:1;background:linear-gradient(#ffffff25,#ffffff25) bottom/100% 3px no-repeat}
+.pulseMeters span{float:right;color:white}
+.pulseMeters div:after{content:'';display:block;margin-top:7px;height:3px;border-radius:4px;background:linear-gradient(90deg,#548aff,#73ffe0);width:var(--fill,0%);transition:width .65s ease}
+#voiceWave i{animation:none!important;transform:scaleY(var(--level,.06))!important;opacity:1;transition:transform 110ms linear}
+[data-quality=high] .loq-art{filter:drop-shadow(0 0 8px #4edfff66)}
+[data-quality=saver] .loq-art i:nth-child(n+2){display:none}
+[data-quality=saver] .loq-art i,[data-quality=off] .loq-art i{animation:none;transform:rotateX(var(--angle))}
+[data-quality=off] .loq-art:before,[data-quality=off] .loq-art i,[data-quality=off] .pulseMeters div:after,[data-quality=off] #voiceWave i{animation:none!important;transition:none}
